@@ -1,6 +1,6 @@
 [package]
 name = "spot-the-agent"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A turn-based chat game for the terminal: find the agent hiding among the humans."
 publish = false

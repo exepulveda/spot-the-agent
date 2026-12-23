@@ -29,7 +29,8 @@ On other systems, build it with Rust: `cargo build --release`.
 
 ## Play
 
-First [install](#install) the program on each player's computer.
+First [install](#install) the program on each player's computer. `spot-the-agent --help`
+shows how to play and how to host.
 
 1. One person hosts. The agent plays on that person's Claude subscription, through
    their own signed-in `claude` command (Claude Code). Nobody else needs an account.

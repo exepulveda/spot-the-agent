@@ -3,6 +3,7 @@
 pub mod agent;
 pub mod client;
 pub mod engine;
+pub mod guide;
 pub mod protocol;
 pub mod rules;
 pub mod server;

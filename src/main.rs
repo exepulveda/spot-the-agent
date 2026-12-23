@@ -6,10 +6,11 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
 use spot_the_agent::agent::{Brain, BrainError};
 use spot_the_agent::client::{self, ClientError, Ticket};
 use spot_the_agent::engine::{Echo, Engine, Event};
+use spot_the_agent::guide::{how_to_host, how_to_play};
 use spot_the_agent::server;
 use spot_the_agent::settings::{DEFAULT_FACTS_YAML, DEFAULT_YAML, Settings, SettingsError};
 use spot_the_agent::transcript;
@@ -80,12 +81,7 @@ enum AppError {
 
 #[tokio::main]
 async fn main() -> ExitCode {
-    let result = match Cli::parse().command {
-        Command::Host(args) => host(args).await,
-        Command::Join(args) => join(args).await,
-        Command::Init { directory } => init(&directory),
-    };
-    match result {
+    match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(problem) => {
             eprintln!("Error: {problem}");
@@ -97,6 +93,27 @@ async fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+async fn run() -> Result<(), AppError> {
+    match parse_arguments(&Settings::load(None)?).command {
+        Command::Host(args) => host(args).await,
+        Command::Join(args) => join(args).await,
+        Command::Init { directory } => init(&directory),
+    }
+}
+
+/// Parses the command line, with the instructions added to the help texts.
+fn parse_arguments(defaults: &Settings) -> Cli {
+    let (play, host) = (how_to_play(defaults), how_to_host(defaults));
+    let mut command = Cli::command()
+        .after_help(format!(
+            "{play}\n\n{host}\n\nThe numbers are the defaults, the host can change them."
+        ))
+        .mut_subcommand("join", |join| join.after_help(play))
+        .mut_subcommand("host", |sub| sub.after_help(host));
+    let matches = command.get_matches_mut();
+    Cli::from_arg_matches(&matches).unwrap_or_else(|problem| problem.format(&mut command).exit())
 }
 
 async fn host(args: HostArgs) -> Result<(), AppError> {
