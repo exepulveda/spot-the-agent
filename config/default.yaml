@@ -1,0 +1,111 @@
+# Every number and value the game uses lives here. The file is built into the
+# binary, and a file passed with --config only needs the keys it changes.
+# Maps are merged key by key; lists are replaced whole.
+
+game:
+  parts: 3
+  rounds_per_part: 6
+  # Calls open at the end of this round and of every later one.
+  first_call_round: 3
+
+players:
+  min_humans: 3
+  max_humans: 6
+  # Agents in each part. Everyone is told this number.
+  agents: 1
+  # Two agents need at least 2 x this many humans, and so on.
+  min_humans_per_agent: 2
+  max_name_chars: 16
+  # Handed out at random in each part, to humans and agents alike.
+  # There must be enough for max_humans + agents.
+  aliases:
+    [Maple, Comet, Pebble, Falcon, Juniper, Harbour, Cricket, Ember, Willow,
+     Marble, Otter, Saffron, Tundra, Velvet, Walnut, Zephyr]
+
+chat:
+  # The language agents write in.
+  language: English
+  max_message_chars: 200
+
+timing:
+  turn_seconds: 60
+  # A finished message appears at a random moment in this window, so speed
+  # says nothing about who wrote it.
+  reveal_min_seconds: 15
+  reveal_max_seconds: 60
+  # The call phase always runs its full length.
+  call_seconds: 30
+  intermission_seconds: 20
+  # How long to wait for players to return when too few are connected.
+  quorum_wait_seconds: 300
+
+agent:
+  # claude: the host's own signed-in `claude` command, on their subscription.
+  # scripted: canned lines, for trying the game offline.
+  brain: claude
+  # Name or path of the Claude Code command on the host.
+  command: claude
+  model: claude-opus-5-6
+  # low, medium, high, xhigh or max
+  effort: low
+  # Facts about the group and the place that the agent knows. A path here is
+  # relative to this file; null means the built-in config/facts.yaml.
+  facts_file: null
+  # Chance of saying nothing on a turn, so that silence is not proof of a human.
+  skip_turn_chance: 0.05
+  # A reply is held back as if someone had read the chat and typed it.
+  think_min_seconds: 4
+  think_max_seconds: 15
+  typing_chars_per_second: 5
+  # One of each is drawn at random for every agent in every part.
+  persona:
+    min_age: 19
+    max_age: 64
+    # Keep these in line with the facts file.
+    origins:
+      - born and raised in Adelaide
+      - grew up in country South Australia
+      - moved to Adelaide from Melbourne
+      - born in India, mother language Hindi, years in Adelaide
+      - born in Chile, mother language Spanish, years in Adelaide
+      - born in Vietnam, mother language Vietnamese, came as a teenager
+      - born in Italy, mother language Italian, a few years in Adelaide
+      - born in Scotland, moved to Adelaide for work
+    jobs:
+      [nurse, electrician, primary school teacher, barista, accountant,
+       truck driver, graphic designer, chef, physiotherapist, retail manager,
+       software tester, landscaper]
+    moods:
+      [relaxed and a bit bored, competitive and suspicious, tired after work,
+       playful and teasing, distracted, dry and sarcastic, curious]
+    typing_habits:
+      - all lowercase, almost no punctuation
+      - normal sentence case, short sentences
+      - drops apostrophes and makes a small typo now and then
+      - abbreviates a lot (u, tbh, idk)
+      - trails off, starts sentences with "yeah" or "nah"
+  scripted_lines:
+    - haha no idea yet
+    - that sounded a bit rehearsed to me
+    - what did everyone have for lunch
+    - im just here for the snacks honestly
+    - why is everyone looking at me
+    - ok that answer was weird
+
+network:
+  bind: 0.0.0.0
+  port: 7878
+  lobby_code_chars: 5
+  seat_code_chars: 12
+  max_line_bytes: 4096
+  # Messages waiting for a slow client before it counts as disconnected.
+  outbound_queue: 512
+  handshake_seconds: 10
+
+transcript:
+  directory: transcripts
+
+client:
+  redraw_millis: 200
+  reconnect_attempts: 30
+  reconnect_delay_seconds: 2
